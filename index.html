@@ -287,6 +287,17 @@ details.qa label{display:flex;gap:8px;align-items:center;font-size:13px;line-hei
 .wm a{color:#b54708;font-weight:700}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text-strong);color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;font-weight:500;opacity:0;transition:.2s;pointer-events:none;z-index:20}
 .toast.show{opacity:1}
+.repeatHint{position:relative;margin:8px 0 0;padding:10px 12px;background:#FFF7E8;border:1px solid #F3CE87;border-radius:10px;display:flex;flex-direction:column;gap:8px}
+.repeatHint .rtxt{font-size:12px;line-height:1.5;color:var(--text-sub);padding-right:22px}
+.repeatHint .rtxt b{color:#B45309;font-weight:700}
+.repeatHint .racts{display:flex;align-items:center;gap:8px}
+.repBtn{flex:1;width:100%;padding:8px 10px;border:1px solid #DD8B0C;background:#fff;color:#B45309;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer}
+.repBtn:hover{background:#FFF1D6}
+.repX{position:absolute;top:6px;right:6px;width:24px;height:24px;flex:none;border:none;background:transparent;color:var(--text-tertiary);font-size:16px;line-height:1;cursor:pointer;border-radius:6px}
+.repX:hover{background:rgba(30,33,36,.05)}
+.hItem{position:relative}
+.repBadge{position:absolute;top:6px;left:6px;z-index:2;display:inline-flex;align-items:center;gap:3px;padding:3px 7px;background:#FDECC4;color:#B45309;font-size:10px;font-weight:700;border-radius:5px;letter-spacing:.2px;box-shadow:0 1px 2px rgba(30,33,36,.12);pointer-events:auto}
+.repBadge::before{content:"";width:5px;height:5px;border-radius:50%;background:#E0920B}
 @media(max-width:980px){.app{grid-template-columns:1fr}.panel{height:auto;overflow:visible}.panelBody{height:auto;overflow:visible;padding-bottom:20px}.sbar{display:none}.panelFoot{position:sticky;bottom:0;z-index:5}.panel{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line-subtle);padding-bottom:20px}}
 </style>
 </head>
@@ -389,6 +400,7 @@ details.qa label{display:flex;gap:8px;align-items:center;font-size:13px;line-hei
   <div class="sec" data-show="A1 A2 B2" id="recSec">
     <h2><span class="lt">오브젝트 추천<button type="button" class="tipBtn" data-tip="입력한 문구를 읽고 메인·보조 오브젝트 조합을 골라 드려요." aria-label="입력한 문구를 읽고 메인·보조 오브젝트 조합을 골라 드려요."><svg class="ic" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8A6 6 0 1 1 2 8A6 6 0 0 1 14 8Z"/><path d="M8 11.333V11.34"/><g transform="translate(6.667 4.648)"><path d="M1.333 4.352C1.321 4.136 1.379 3.921 1.5 3.741C1.62 3.561 1.796 3.424 2 3.352C2.251 3.256 2.476 3.104 2.657 2.906C2.839 2.709 2.972 2.472 3.046 2.214C3.121 1.956 3.134 1.685 3.086 1.421C3.037 1.157 2.929 0.908 2.768 0.693C2.607 0.479 2.398 0.304 2.158 0.184C1.918 0.064 1.654 0.001 1.386 0C1.117 -0.001 0.853 0.061 0.612 0.18C0.372 0.299 0.162 0.472 0 0.686"/></g></svg></button></span></h2>
     <button class="btn assist" id="recGo" type="button" style="width:100%"><svg class="ic" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6.66667C2 7.2795 2.12071 7.88634 2.35523 8.45252C2.58975 9.01871 2.93349 9.53316 3.36683 9.9665C3.80018 10.3998 4.31462 10.7436 4.88081 10.9781C5.447 11.2126 6.05383 11.3333 6.66667 11.3333C7.2795 11.3333 7.88634 11.2126 8.45252 10.9781C9.01871 10.7436 9.53316 10.3998 9.9665 9.9665C10.3998 9.53316 10.7436 9.01871 10.9781 8.45252C11.2126 7.88634 11.3333 7.2795 11.3333 6.66667C11.3333 6.05383 11.2126 5.447 10.9781 4.88081C10.7436 4.31462 10.3998 3.80018 9.9665 3.36683C9.53316 2.93349 9.01871 2.58975 8.45252 2.35523C7.88634 2.12071 7.2795 2 6.66667 2C6.05383 2 5.447 2.12071 4.88081 2.35523C4.31462 2.58975 3.80018 2.93349 3.36683 3.36683C2.93349 3.80018 2.58975 4.31462 2.35523 4.88081C2.12071 5.447 2 6.05383 2 6.66667Z"/><path d="M14 14L10 10"/></svg><span>문구로 조합 추천받기</span></button>
+    <button class="btn sm ghost" id="recAI" type="button" hidden style="width:100%;margin-top:6px">✨ AI로 더 정교하게 추천</button>
     <div class="ckMsg" id="recMsg"></div>
     <div class="recMeaning" id="recMeaning" hidden></div>
     <div class="recList" id="recList"></div>
@@ -400,6 +412,7 @@ details.qa label{display:flex;gap:8px;align-items:center;font-size:13px;line-hei
     <h2>오브젝트 <span class="hint" id="libCount"></span></h2>
     <div class="field picker" style="margin-top:0"><label id="mainLbl">메인 오브젝트</label>
       <button type="button" class="pickBtn" id="mainBtn" data-m="main" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="mainLbl mainName"><span class="thumbBox empty" id="mainTB"><img id="mainThumb" alt=""><svg class="ic" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5.33337H10.0067"/><path d="M2 4C2 3.46957 2.21071 2.96086 2.58579 2.58579C2.96086 2.21071 3.46957 2 4 2H12C12.5304 2 13.0391 2.21071 13.4142 2.58579C13.7893 2.96086 14 3.46957 14 4V12C14 12.5304 13.7893 13.0391 13.4142 13.4142C13.0391 13.7893 12.5304 14 12 14H4C3.46957 14 2.96086 13.7893 2.58579 13.4142C2.21071 13.0391 2 12.5304 2 12V4Z"/><path d="M2 10.6667L5.33333 7.33334C5.952 6.73801 6.71467 6.73801 7.33333 7.33334L10.6667 10.6667"/><path d="M9.33301 9.33338L9.99967 8.66671C10.6183 8.07138 11.381 8.07138 11.9997 8.66671L13.9997 10.6667"/></svg></span><span class="t" id="mainName">선택하세요</span><span class="car" aria-hidden="true"><svg class="ic" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6L8 10L12 6"/></svg></span></button></div>
+    <div id="repeatHint" class="repeatHint" role="status" hidden><div class="rtxt"></div><div class="racts"><button type="button" id="repeatRec" class="repBtn">다른 오브젝트 추천받기</button><button type="button" id="repeatX" class="repX" aria-label="알림 닫기">×</button></div></div>
     <div class="field picker"><label id="subLbl">보조 오브젝트 <span class="cnt">선택</span></label>
       <button type="button" class="pickBtn" id="subBtn" data-m="sub" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="subLbl subName"><span class="thumbBox empty" id="subTB"><img id="subThumb" alt=""><svg class="ic" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5.33337H10.0067"/><path d="M2 4C2 3.46957 2.21071 2.96086 2.58579 2.58579C2.96086 2.21071 3.46957 2 4 2H12C12.5304 2 13.0391 2.21071 13.4142 2.58579C13.7893 2.96086 14 3.46957 14 4V12C14 12.5304 13.7893 13.0391 13.4142 13.4142C13.0391 13.7893 12.5304 14 12 14H4C3.46957 14 2.96086 13.7893 2.58579 13.4142C2.21071 13.0391 2 12.5304 2 12V4Z"/><path d="M2 10.6667L5.33333 7.33334C5.952 6.73801 6.71467 6.73801 7.33333 7.33334L10.6667 10.6667"/><path d="M9.33301 9.33338L9.99967 8.66671C10.6183 8.07138 11.381 8.07138 11.9997 8.66671L13.9997 10.6667"/></svg></span><span class="t" id="subName">없음</span><span class="car" aria-hidden="true"><svg class="ic" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6L8 10L12 6"/></svg></span></button></div>
     <div class="pop" id="pop" role="dialog" aria-label="오브젝트 고르기" hidden>
@@ -795,7 +808,7 @@ document.addEventListener('keydown',function(e){if($('guide').hidden)return;if(e
 $('okClose').addEventListener('click',function(){$('okBox').hidden=true});
 
 /* ---------- 버전 · 업데이트 알림 ---------- */
-var APP_VERSION='1.0.0',CHANGELOG=[{"version": "1.0.0", "date": "2026-11-19", "notes": ["진료실 칼럼(브랜드 단색·파스텔)과 고객 사례(실사 이미지·오브젝트) 썸네일 생성", "문구로 오브젝트 조합 추천 (Claude)", "의료진 장면 에셋 6종 포함, 오브젝트 라이브러리 80종", "저장 목록(이 브라우저에 보관) · 불러와서 편집 · 게시판 필터", "파일명 규칙: YYMMDD_게시판_스타일_제목", "처음 사용 가이드, 새 버전 배포 알림"]}],VKEY='uisarang-thumb:seenVersion';
+var APP_VERSION='1.1.0',CHANGELOG=[{"version": "1.1.0", "date": "2026-12-01", "notes": ["반복해서 쓴 오브젝트를 알려드려요 · 고를 때 안내하고 저장 목록 카드에도 표시해요", "같은 오브젝트를 저장 3건 이상 쓰면 다른 오브젝트 추천으로 바꾸도록 제안해요"]},{"version": "1.0.0", "date": "2026-11-19", "notes": ["진료실 칼럼(브랜드 단색·파스텔)과 고객 사례(실사 이미지·오브젝트) 썸네일 생성", "문구로 오브젝트 조합 추천 (Claude)", "의료진 장면 에셋 6종 포함, 오브젝트 라이브러리 80종", "저장 목록(이 브라우저에 보관) · 불러와서 편집 · 게시판 필터", "파일명 규칙: YYMMDD_게시판_스타일_제목", "처음 사용 가이드, 새 버전 배포 알림"]}],VKEY='uisarang-thumb:seenVersion';
 $('verTxt').textContent=APP_VERSION;
 function cmpV(a,b){a=String(a).split('.').map(Number);b=String(b).split('.').map(Number);for(var i=0;i<3;i++){if((a[i]||0)!==(b[i]||0))return (a[i]||0)-(b[i]||0)}return 0}
 function openVer(since){var L=$('vList');L.innerHTML='';CHANGELOG.forEach(function(v){var isNew=since&&cmpV(v.version,since)>0;var d=document.createElement('div');d.innerHTML='<h4><span></span><small></small>'+(isNew?'<span class="new">NEW</span>':'')+'</h4><ul></ul>';d.querySelector('h4 span').textContent='v'+v.version;d.querySelector('small').textContent=v.date||'';
@@ -967,7 +980,7 @@ async function exportNow(){
   var thumb=document.createElement('canvas');thumb.width=480;thumb.height=P.h*480/P.w;thumb.getContext('2d').drawImage(c,0,0,thumb.width,thumb.height);
   var rec={id:S.editingId||('t'+Date.now()),at:Date.now(),tpl:S.tpl,title:S.titles[S.tpl],thumb:thumb.toDataURL('image/jpeg',.82),files:files,state:snapshot()};
   remotePut(rec);
-  try{await dbPut(rec);S.editingId=null;await renderHist();$('okTxt').textContent='저장했어요 · 파일 '+files.length+'개';var ul=$('okFiles');ul.innerHTML='';files.forEach(function(f){var li=document.createElement('li');li.textContent=f.name;li.title=f.name;ul.appendChild(li)});$('okBox').hidden=false;}
+  try{await dbPut(rec);S.editingId=null;await renderHist();if(useCount(rec.state.main,rec.tpl)>=REPEAT_MIN)setTimeout(function(){toast('저장했어요 · 최근과 같은 오브젝트예요. 다음엔 변화를 줘도 좋아요')},700);$('okTxt').textContent='저장했어요 · 파일 '+files.length+'개';var ul=$('okFiles');ul.innerHTML='';files.forEach(function(f){var li=document.createElement('li');li.textContent=f.name;li.title=f.name;ul.appendChild(li)});$('okBox').hidden=false;}
   catch(e){toast('파일은 내려받았지만 저장 목록에 넣지 못했어요')}
 }
 function renderSqExport(ctx){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,600,600);
@@ -1005,9 +1018,18 @@ async function remoteDel(id){if(!SAVE_API)return;try{await fetch(SAVE_API+'?id='
 async function remoteClear(scope){if(!SAVE_API)return;try{await fetch(SAVE_API+'?'+(scope?('scope='+scope):'all=1'),{method:'DELETE'});}catch(e){}}
 async function remoteState(id){if(!SAVE_API)return null;try{var r=await fetch(SAVE_API+'?state='+encodeURIComponent(id),{cache:'no-store'});if(!r.ok)return null;return await r.json();}catch(e){return null;}}
 var histF='all',histSig='';function b0(f){return f==='all'?'전체 삭제':(f==='case'?'고객 사례':'진료실 칼럼')+' 삭제'}
+/* ---------- 반복 오브젝트 감지 ---------- */
+var REPEAT_MIN=3,USAGE={col:{},case:{}},hintDismissed={};
+function boardKey(tpl){return isCase(tpl)?'case':'col';}
+function useCount(mainId,tpl){if(!mainId||mainId==='custom')return 0;return (USAGE[boardKey(tpl)]||{})[mainId]||0;}
+function computeUsage(all){var u={col:{},case:{}};all.forEach(function(it){var m=it.state&&it.state.main;if(!m||m==='custom')return;var k=boardKey(it.tpl);u[k][m]=(u[k][m]||0)+1;});USAGE=u;}
+function rbadge(it){var n=it.state?useCount(it.state.main,it.tpl):0;if(n<REPEAT_MIN)return '';return '<span class="repBadge" title="같은 오브젝트를 '+n+'건에서 썼어요">'+n+'번 반복</span>';}
+function repeatHintSync(){var el=$('repeatHint');if(!el)return;var n=useCount(S.main,S.tpl),key=boardKey(S.tpl)+'|'+S.main;if(n>=REPEAT_MIN&&!hintDismissed[key]){el.querySelector('.rtxt').innerHTML='이 오브젝트, 저장한 <b>'+n+'건</b>에서 쓰고 있어요<br>게시판에 나란히 놓이면 비슷해 보일 수 있어요';el.hidden=false;}else{el.hidden=true;}}
+(function(){var r=$('repeatRec'),x=$('repeatX');if(r)r.addEventListener('click',function(){var s=$('recSec');if(s){s.classList.remove('collapsed');s.scrollIntoView({behavior:'smooth',block:'center'});}if(typeof recRun==='function')recRun(false);});if(x)x.addEventListener('click',function(){hintDismissed[boardKey(S.tpl)+'|'+S.main]=true;$('repeatHint').hidden=true;});})();
 async function renderHist(){
   var local=await dbAll(),remote=await remoteAll(),map={};remote.forEach(function(r){map[r.id]=r});local.forEach(function(l){map[l.id]=l});
   var all=Object.keys(map).map(function(k){return map[k]}).sort(function(a,b){return b.at-a.at});
+  computeUsage(all);repeatHintSync();
   var sig=histF+'|'+all.map(function(it){return it.id+':'+it.at}).join(',');if(sig===histSig)return;histSig=sig;
   var h=$('hist'),nC=all.filter(function(it){return !isCase(it.tpl)}).length,nB=all.length-nC;$('histCnt').textContent=all.length;$('histCnt').hidden=!all.length;
   $('histF').innerHTML=[['all','전체',all.length],['col','진료실 칼럼',nC],['case','고객 사례',nB]].map(function(f){return '<button type="button" data-f="'+f[0]+'" aria-pressed="'+(histF===f[0])+'">'+f[1]+' <span class="n">'+f[2]+'</span></button>'}).join('');
@@ -1015,7 +1037,7 @@ async function renderHist(){
   var items=all.filter(function(it){return histF==='all'||(histF==='case')===isCase(it.tpl)});$('clearAll').querySelector('span').textContent=b0(histF);
   if(!DB&&!SAVE_API){h.innerHTML='<div class="empty">이 브라우저에서는 저장 기능을 쓸 수 없어요. 내보내기(다운로드)는 그대로 돼요.</div>';return;}
   if(!items.length){h.innerHTML='<div class="empty">'+(histF==='all'?'아직 내보낸 썸네일이 없어요.':(histF==='case'?'고객 사례':'진료실 칼럼')+'로 내보낸 썸네일이 아직 없어요.')+'</div>';return;}
-  h.innerHTML='<div class="grid">'+items.map(function(it){var d=new Date(it.at);return '<div class="hItem" data-id="'+it.id+'"><img src="'+it.thumb+'" alt=""><div class="b"><div class="tt"></div><div class="mt">'+({A1:'진료실 칼럼 · 브랜드 단색',A2:'진료실 칼럼 · 파스텔',B:'고객 사례 · 실사 이미지',B2:'고객 사례 · 오브젝트'})[it.tpl]+' · '+(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+(it.files?' · 파일 '+it.files.length+'개':' · 공유 목록')+'</div><div class="ac"><button class="btn secondary edit" data-a="edit">'+IC('edit',14)+'불러와서 편집</button>'+(it.files?'<button class="btn ib" data-a="dl" title="다시 받기" aria-label="다시 받기">'+IC('download',16)+'</button>':'')+'<button class="btn ib del" data-a="del" title="삭제" aria-label="삭제">'+IC('trash',16)+'</button></div></div></div>'}).join('')+'</div>';
+  h.innerHTML='<div class="grid">'+items.map(function(it){var d=new Date(it.at);return '<div class="hItem" data-id="'+it.id+'">'+rbadge(it)+'<img src="'+it.thumb+'" alt=""><div class="b"><div class="tt"></div><div class="mt">'+({A1:'진료실 칼럼 · 브랜드 단색',A2:'진료실 칼럼 · 파스텔',B:'고객 사례 · 실사 이미지',B2:'고객 사례 · 오브젝트'})[it.tpl]+' · '+(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+(it.files?' · 파일 '+it.files.length+'개':' · 공유 목록')+'</div><div class="ac"><button class="btn secondary edit" data-a="edit">'+IC('edit',14)+'불러와서 편집</button>'+(it.files?'<button class="btn ib" data-a="dl" title="다시 받기" aria-label="다시 받기">'+IC('download',16)+'</button>':'')+'<button class="btn ib del" data-a="del" title="삭제" aria-label="삭제">'+IC('trash',16)+'</button></div></div></div>'}).join('')+'</div>';
   h.querySelectorAll('.hItem').forEach(function(el,i){el.querySelector('.tt').textContent=items[i].title.replace(/\n/g,' ');
     el.querySelectorAll('button').forEach(function(b){b.addEventListener('click',async function(){var it=items[i];
       if(b.dataset.a==='dl'&&it.files){for(var j=0;j<it.files.length;j++){if(DL)await dl(it.files[j].blob,it.files[j].name);else setTimeout((function(f){return function(){dl(f.blob,f.name)}})(it.files[j]),j*400);}}
@@ -1078,6 +1100,7 @@ function buildSelects(){
   var mi=libById(S.main);$('mainThumb').src=mi?mi.data:'';$('mainTB').classList.toggle('empty',!mi);
   $('mainName').textContent=S.main==='custom'?'직접 올린 이미지':(mi?mi.name:'선택하세요');
   var si=libById(S.sub);$('subThumb').src=si?si.data:'';$('subTB').classList.toggle('empty',!si);$('subName').textContent=si?si.name:'없음';
+  repeatHintSync();
 }
 var imgCache={};
 function libImg(it){return imgCache[it.id]||(imgCache[it.id]=new Promise(function(r){var i=new Image();i.onload=function(){r(i)};i.src=it.data}))}
@@ -1159,9 +1182,85 @@ function recPrompt(again){
    +(again?'\n8. 앞서 흔히 고를 만한 조합 말고, 새로운 메타포 위주로 제안합니다.':'')+'\n\n'
    +'JSON만 답하세요: {"meaning":"글의 핵심 한 문장","combos":[{"main":"id","sub":"id 또는 null","why":"한 줄 이유"}],"missing":null}';
 }
-function recLocal(){var t=(S.titles[S.tpl]+' '+$('sub').value+' '+$('eyebrow').value).toLowerCase();
-  var sc=LIB.map(function(it){var s=0;it.kw.split(/,\s*/).concat([it.name]).forEach(function(k){k=k.trim().toLowerCase();if(k&&t.indexOf(k)>=0)s+=k.length});return {it:it,s:s}}).filter(function(x){return x.s>0}).sort(function(a,b){return b.s-a.s});
-  return sc.slice(0,3).map(function(x){return {main:x.it.id,sub:null,why:'문구에 \''+x.it.name+'\' 관련 단어가 있어요'}});}
+/* 도메인 동의어·연관어: 트리거어가 문구에 있으면 그 그룹 어휘로 매칭을 확장 */
+var SYN=[
+ ['수납','청구','결제','정산','납부','계산','진료비','본인부담금','영수증','수가'],
+ ['예약','일정','스케줄','진료시간','달력','날짜','마감','기간'],
+ ['접수','대기','순번','대기번호','원무','방문','내원','키오스크','발권'],
+ ['음성','녹음','받아쓰기','차팅','음성 차팅','음성인식','마이크','전자차트','진료 기록'],
+ ['ai','인공지능','자동','자동화','스마트','어시스턴트','로봇'],
+ ['환자','신환','내원','문진','등록','상담','응대','대화'],
+ ['감염','방역','위생','바이러스','코로나','독감','마스크','백신','예방접종','접종','유행','호흡기'],
+ ['검사','검진','진단','검체','판독','영상','엑스레이','병리','건강검진','현미경','연구'],
+ ['혈압','고혈압','혈당','당뇨','만성','만성질환','바이탈','심전도','측정','비만','체중','체온','발열'],
+ ['처방','복약','투약','조제','알약','캡슐','약병','약제'],
+ ['문서','서류','기록','공문','고시','제도','가이드','양식','보관','파일','사본'],
+ ['동의서','서명','전자서명','작성','사인'],
+ ['보안','개인정보','권한','보호','자물쇠','인증'],
+ ['상담','문의','콜센터','고객지원','응대','메시지','알림','안내','말풍선'],
+ ['통계','현황','대시보드','리포트','운영','관리','보드'],
+ ['배송','발송','전송','제출','전달','택배','물품'],
+ ['위치','주소','오시는','찾아오시는','지역','지도','길'],
+ ['혜택','이벤트','할인','쿠폰','감면','보상','선물','프로모션','구매'],
+ ['환급','환불','돌려받기'],
+ ['개원','창업','운영','관리','설정','환경설정','의원','병원','의료기관'],
+ ['재활','물리치료','거동','장애','입원','병상','회복'],
+ ['돌봄','케어','마음','만족','건강'],
+ ['청진','진찰','진료','검진','원장'],
+ ['검색','조회','찾기','확인'],
+ ['완료','승인','확인','체크'],
+ ['동기화','업데이트','반복','순환']
+];
+var recRot=0;
+function recScore(){
+  var raw=(S.titles[S.tpl]+' '+$('sub').value+' '+$('eyebrow').value).toLowerCase();
+  var exp={};
+  SYN.forEach(function(g){ if(g.some(function(w){return w&&raw.indexOf(w.toLowerCase())>=0;})) g.forEach(function(w){exp[w.toLowerCase()]=1;}); });
+  return LIB.map(function(it){
+    var terms=it.kw.split(/,\s*/).map(function(x){return x.trim().toLowerCase();}).filter(Boolean);
+    terms.push(it.name.toLowerCase());
+    var s=0,direct=null,syn=null;
+    terms.forEach(function(k){ if(!k||k.length<2)return;
+      if(raw.indexOf(k)>=0){ s+=3; if(!direct)direct=k; }
+      else if(exp[k]){ s+=2; if(!syn)syn=k; } });
+    return {it:it,s:s,why:direct||syn};
+  }).filter(function(x){return x.s>0;}).sort(function(a,b){return b.s-a.s || a.it.kw.length-b.it.kw.length;});
+}
+function pickSub(mainIt,ranked,used){
+  for(var i=0;i<ranked.length;i++){var it=ranked[i].it;
+    if(used[it.id]||it.bottom||it.id===mainIt.id||it.cat===mainIt.cat)continue;
+    used[it.id]=1;return it;}
+  return null;
+}
+function recFallback(){
+  var base=isCase(S.tpl)?[['ua_201','ua_083'],['ua_203','ua_121'],['ua_091','ua_097']]
+                        :[['ua_003','ua_083'],['ua_091','ua_121'],['ua_081','ua_097']];
+  return base.filter(function(p){return libById(p[0]);}).map(function(p){
+    return {main:p[0],sub:(p[1]&&libById(p[1]))?p[1]:null,why:'문구와 겹치는 단어가 없어 기본 조합을 보여드려요'};});
+}
+function recLocal(offset){
+  var ranked=recScore();
+  if(!ranked.length)return recFallback();
+  offset=offset||0;
+  var cand=ranked.slice(); if(offset){var o=offset%cand.length;cand=cand.slice(o).concat(cand.slice(0,o));}
+  var mains=[],seenCat={};
+  cand.forEach(function(x){if(mains.length<3&&!seenCat[x.it.cat]){mains.push(x);seenCat[x.it.cat]=1;}});
+  for(var i=0;i<cand.length&&mains.length<3;i++)if(mains.indexOf(cand[i])<0)mains.push(cand[i]);
+  var used={};mains.forEach(function(x){used[x.it.id]=1;});
+  return mains.map(function(x){var sub=pickSub(x.it,ranked,used);
+    return {main:x.it.id,sub:sub?sub.id:null,
+      why:'문구의 ‘'+(x.why||x.it.name)+'’에 어울려요'+(sub?' · 보조 '+sub.name:'')};});
+}
+function recLocalShow(again){
+  var title=S.titles[S.tpl].trim(); if(!title){toast('타이틀을 먼저 입력해 주세요');return;}
+  $('recSec').classList.remove('collapsed'); $('recDone').hidden=true;
+  var p=recLocal(again?(++recRot):0);
+  recRender('',p);
+  var msg=$('recMsg'); msg.classList.remove('err');
+  msg.textContent='문구에 맞춰 고른 조합이에요 · 마음에 안 들면 직접 골라도 돼요';
+  var sp=$('recGo').querySelector('span'); if(sp)sp.textContent='다른 조합 보기';
+  var ai=$('recAI'); if(ai)ai.hidden=!SAMPLE;
+}
 function recApply(c,btn){
   var mi=libById(c.main);if(!mi)return;var si=c.sub?libById(c.sub):null;if(si&&(si.id===mi.id))si=null;
   Promise.all([libImg(mi),si?libImg(si):Promise.resolve(null)]).then(function(r){
@@ -1197,7 +1296,7 @@ async function recRun(again){
     else{msg.classList.add('err');msg.textContent=c==='rate_limited'?'요청이 많아요. 잠시 뒤 다시 눌러 주세요.':'추천을 만들지 못했어요 ('+(c||'오류')+')';}}
   finally{recBusy=false;$('recGo').disabled=false;$('recGo').classList.remove('busy');$('recGo').removeAttribute('aria-busy');$('recGo').querySelector('svg').outerHTML=gi.outerHTML;if($('recGo').querySelector('span').textContent==='조합 고르는 중…')$('recGo').querySelector('span').textContent=gl;}
 }
-var recCount=0;$('recGo').addEventListener('click',function(){recRun(recCount++>0)});
+var recCount=0;$('recGo').addEventListener('click',function(){recLocalShow(recCount++>0)});var _recAI=$('recAI');if(_recAI)_recAI.addEventListener('click',function(){recRun(false)});
 $('recOpen').addEventListener('click',function(){$('recSec').classList.remove('collapsed');$('recDone').hidden=true;});
 
 /* 패널 스크롤바 (DS ScrollBar, 탭 아래에서 시작 · 내용 위에 겹침) */
