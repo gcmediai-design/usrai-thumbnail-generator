@@ -298,6 +298,9 @@ details.qa label{display:flex;gap:8px;align-items:center;font-size:13px;line-hei
 .hItem{position:relative}
 .repBadge{position:absolute;top:6px;left:6px;z-index:2;display:inline-flex;align-items:center;gap:3px;padding:3px 7px;background:#FDECC4;color:#B45309;font-size:10px;font-weight:700;border-radius:5px;letter-spacing:.2px;box-shadow:0 1px 2px rgba(30,33,36,.12);pointer-events:auto}
 .repBadge::before{content:"";width:5px;height:5px;border-radius:50%;background:#E0920B}
+#recAI{width:100%;height:34px;border:1px solid var(--brand-primary);background:#fff;color:var(--brand-primary);border-radius:6px;font-size:12.5px;font-weight:600;gap:4px}
+#recAI:hover{background:var(--brand-subtle)}
+.vList .verOld{opacity:.5}
 @media(max-width:980px){.app{grid-template-columns:1fr}.panel{height:auto;overflow:visible}.panelBody{height:auto;overflow:visible;padding-bottom:20px}.sbar{display:none}.panelFoot{position:sticky;bottom:0;z-index:5}.panel{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line-subtle);padding-bottom:20px}}
 </style>
 </head>
@@ -811,9 +814,9 @@ $('okClose').addEventListener('click',function(){$('okBox').hidden=true});
 var APP_VERSION='1.1.0',CHANGELOG=[{"version": "1.1.0", "date": "2026-12-01", "notes": ["반복해서 쓴 오브젝트를 알려드려요 · 고를 때 안내하고 저장 목록 카드에도 표시해요", "같은 오브젝트를 저장 3건 이상 쓰면 다른 오브젝트 추천으로 바꾸도록 제안해요"]},{"version": "1.0.0", "date": "2026-11-19", "notes": ["진료실 칼럼(브랜드 단색·파스텔)과 고객 사례(실사 이미지·오브젝트) 썸네일 생성", "문구로 오브젝트 조합 추천 (Claude)", "의료진 장면 에셋 6종 포함, 오브젝트 라이브러리 80종", "저장 목록(이 브라우저에 보관) · 불러와서 편집 · 게시판 필터", "파일명 규칙: YYMMDD_게시판_스타일_제목", "처음 사용 가이드, 새 버전 배포 알림"]}],VKEY='uisarang-thumb:seenVersion';
 $('verTxt').textContent=APP_VERSION;
 function cmpV(a,b){a=String(a).split('.').map(Number);b=String(b).split('.').map(Number);for(var i=0;i<3;i++){if((a[i]||0)!==(b[i]||0))return (a[i]||0)-(b[i]||0)}return 0}
-function openVer(since){var L=$('vList');L.innerHTML='';CHANGELOG.forEach(function(v){var isNew=since&&cmpV(v.version,since)>0;var d=document.createElement('div');d.innerHTML='<h4><span></span><small></small>'+(isNew?'<span class="new">NEW</span>':'')+'</h4><ul></ul>';d.querySelector('h4 span').textContent='v'+v.version;d.querySelector('small').textContent=v.date||'';
+function openVer(since){var L=$('vList');L.innerHTML='';CHANGELOG.forEach(function(v,i){var isNew=(i===0)||(since&&cmpV(v.version,since)>0);var d=document.createElement('div');if(!isNew)d.className='verOld';d.innerHTML='<h4><span></span><small></small>'+(isNew?'<span class="new">최신 업데이트</span>':'')+'</h4><ul></ul>';d.querySelector('h4 span').textContent='v'+v.version;d.querySelector('small').textContent=v.date||'';
   (v.notes||[]).forEach(function(n){var li=document.createElement('li');li.textContent=n;d.querySelector('ul').appendChild(li)});L.appendChild(d)});
-  $('verTitle').textContent=since?'새로 바뀐 점':'업데이트 내역';$('verDlg').hidden=false;setTimeout(function(){$('verOk').focus()},30);}
+  $('verTitle').textContent='새로 바뀐 점';$('verDlg').hidden=false;setTimeout(function(){$('verOk').focus()},30);}
 function closeVer(){$('verDlg').hidden=true}
 $('verBtn').addEventListener('click',function(){openVer(null)});$('verClose').addEventListener('click',closeVer);$('verOk').addEventListener('click',closeVer);
 $('verDlg').addEventListener('click',function(e){if(e.target===this)closeVer()});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('verDlg').hidden)closeVer()});
@@ -1022,8 +1025,9 @@ var histF='all',histSig='';function b0(f){return f==='all'?'전체 삭제':(f===
 var REPEAT_MIN=3,USAGE={col:{},case:{}},hintDismissed={};
 function boardKey(tpl){return isCase(tpl)?'case':'col';}
 function useCount(mainId,tpl){if(!mainId||mainId==='custom')return 0;return (USAGE[boardKey(tpl)]||{})[mainId]||0;}
-function computeUsage(all){var u={col:{},case:{}};all.forEach(function(it){var m=it.state&&it.state.main;if(!m||m==='custom')return;var k=boardKey(it.tpl);u[k][m]=(u[k][m]||0)+1;});USAGE=u;}
-function rbadge(it){var n=it.state?useCount(it.state.main,it.tpl):0;if(n<REPEAT_MIN)return '';return '<span class="repBadge" title="같은 오브젝트를 '+n+'건에서 썼어요">'+n+'번 반복</span>';}
+function itemMain(it){return (it.state&&it.state.main)||it.main||'';}
+function computeUsage(all){var u={col:{},case:{}};all.forEach(function(it){var m=itemMain(it);if(!m||m==='custom')return;var k=boardKey(it.tpl);u[k][m]=(u[k][m]||0)+1;});USAGE=u;}
+function rbadge(it){var n=useCount(itemMain(it),it.tpl);if(n<REPEAT_MIN)return '';return '<span class="repBadge" title="같은 오브젝트를 '+n+'건에서 썼어요">'+n+'번 반복</span>';}
 function repeatHintSync(){var el=$('repeatHint');if(!el)return;var n=useCount(S.main,S.tpl),key=boardKey(S.tpl)+'|'+S.main;if(n>=REPEAT_MIN&&!hintDismissed[key]){el.querySelector('.rtxt').innerHTML='이 오브젝트, 저장한 <b>'+n+'건</b>에서 쓰고 있어요<br>게시판에 나란히 놓이면 비슷해 보일 수 있어요';el.hidden=false;}else{el.hidden=true;}}
 (function(){var r=$('repeatRec'),x=$('repeatX');if(r)r.addEventListener('click',function(){var s=$('recSec');if(s){s.classList.remove('collapsed');s.scrollIntoView({behavior:'smooth',block:'center'});}if(typeof recRun==='function')recRun(false);});if(x)x.addEventListener('click',function(){hintDismissed[boardKey(S.tpl)+'|'+S.main]=true;$('repeatHint').hidden=true;});})();
 async function renderHist(){

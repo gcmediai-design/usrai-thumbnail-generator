@@ -43,7 +43,20 @@ export default async function handler(req, res) {
       const { blobs } = await list({ prefix: PREFIX, token, limit: 1000 });
       const metas = blobs.filter(b => b.pathname.endsWith('.json'));
       const items = await Promise.all(metas.map(async b => {
-        try { return await (await fetch(b.url)).json(); } catch (e) { return null; }
+        try {
+          const m = await (await fetch(b.url)).json();
+          // 레거시 항목(메타에 main 없음): state에서 main/sub를 채워 메타에 한 번 저장(자가 치유)
+          if (m && !('main' in m)) {
+            try {
+              const surl = await findUrl(PREFIX + safeId(m.id) + '.state', token);
+              const st = surl ? await (await fetch(surl)).json() : {};
+              m.main = (st && st.main) || '';
+              m.sub = (st && st.sub) || '';
+              await put(PREFIX + safeId(m.id) + '.json', JSON.stringify(m), { access: 'public', token, contentType: 'application/json', addRandomSuffix: false });
+            } catch (e) { m.main = m.main || ''; m.sub = m.sub || ''; }
+          }
+          return m;
+        } catch (e) { return null; }
       }));
       res.setHeader('Cache-Control', 'no-store');
       return res.status(200).json(items.filter(Boolean).sort((a, b) => b.at - a.at));
@@ -53,8 +66,8 @@ export default async function handler(req, res) {
       const body = typeof req.body === 'string' ? safeJSON(req.body) : req.body;
       if (!body || !body.id) return res.status(400).json({ code: 'bad_body' });
       const id = safeId(body.id);
-      const meta = { id: body.id, at: body.at || Date.now(), tpl: body.tpl || '', title: body.title || '', thumb: body.thumb || '' };
       const state = body.state || {};
+      const meta = { id: body.id, at: body.at || Date.now(), tpl: body.tpl || '', title: body.title || '', thumb: body.thumb || '', main: state.main || '', sub: state.sub || '' };
       // 같은 id가 있으면 덮어쓰기(버전 차이에 안전하게 지우고 다시 씀)
       await delByPrefix(PREFIX + id + '.', token).catch(() => {});
       await put(PREFIX + id + '.json', JSON.stringify(meta), { access: 'public', token, contentType: 'application/json', addRandomSuffix: false });
