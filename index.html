@@ -1171,7 +1171,7 @@ $('libCount').textContent='라이브러리 '+LIB.length+'종';
 
 
 /* ---------- 문구 → 메인·보조 조합 추천 ---------- */
-var SAMPLE=null,recBusy=false;
+var SAMPLE=null,AI_OK=false,recBusy=false;
 function recPrompt(again){
   var title=S.titles[S.tpl].replace(/\n/g,' ').trim(),sub=S.tpl==='A1'?$('sub').value.trim():'',label=S.tpl==='A2'&&$('optEyebrow').checked?$('eyebrow').value.trim():'';
   var style=S.tpl==='A1'?'브랜드 단색('+SOLIDS[S.solid].name+' 진한 배경)':S.tpl==='A2'?'파스텔('+SETS[S.set].name+' 배경)':'고객 사례 장면형('+WALLS[S.wall].name+' 연한 벽·바닥 배경, 사람 장면 에셋도 어울림)';
@@ -1215,9 +1215,12 @@ var SYN=[
  ['완료','승인','확인','체크'],
  ['동기화','업데이트','반복','순환']
 ];
+SYN.push(['emr','차트','전자차트','진료 기록','진료기록','의무기록','기록','모니터','정리']);
+var STOP=['의사랑','진료실','고객 사례','ai','스마트','솔루션','서비스','플랫폼'];
 var recRot=0;
 function recScore(){
-  var raw=(S.titles[S.tpl]+' '+$('sub').value+' '+$('eyebrow').value).toLowerCase();
+  var raw=(S.titles[S.tpl]+' '+$('sub').value).toLowerCase();   // 라벨(eyebrow) 제외
+  STOP.forEach(function(w){raw=raw.split(w).join(' ');});        // 브랜드·버즈워드 제거(로봇 과다 추천 방지)
   var exp={};
   SYN.forEach(function(g){ if(g.some(function(w){return w&&raw.indexOf(w.toLowerCase())>=0;})) g.forEach(function(w){exp[w.toLowerCase()]=1;}); });
   return LIB.map(function(it){
@@ -1230,9 +1233,16 @@ function recScore(){
     return {it:it,s:s,why:direct||syn};
   }).filter(function(x){return x.s>0;}).sort(function(a,b){return b.s-a.s || a.it.kw.length-b.it.kw.length;});
 }
+function redundant(a,b){
+  var an=(a.name||'').replace(/[^가-힣a-z0-9]/gi,''),bn=(b.name||'').replace(/[^가-힣a-z0-9]/gi,'');
+  for(var i=0;i<an.length-1;i++){if(bn.indexOf(an.substr(i,2))>=0)return true;} // 이름에 겹치는 2글자(예: 청진)
+  if(/손/.test(a.name)&&/손/.test(b.name))return true;                           // 손+손 중복
+  if(/손/.test(b.name)&&a.bottom)return true;                                     // 사람 장면 + 손 오브젝트 중복
+  return false;
+}
 function pickSub(mainIt,ranked,used){
   for(var i=0;i<ranked.length;i++){var it=ranked[i].it;
-    if(used[it.id]||it.bottom||it.id===mainIt.id||it.cat===mainIt.cat)continue;
+    if(used[it.id]||it.bottom||it.id===mainIt.id||it.cat===mainIt.cat||redundant(mainIt,it))continue;
     used[it.id]=1;return it;}
   return null;
 }
@@ -1263,7 +1273,7 @@ function recLocalShow(again){
   var msg=$('recMsg'); msg.classList.remove('err');
   msg.textContent='문구에 맞춰 고른 조합이에요 · 마음에 안 들면 직접 골라도 돼요';
   var sp=$('recGo').querySelector('span'); if(sp)sp.textContent='다른 조합 보기';
-  var ai=$('recAI'); if(ai)ai.hidden=!SAMPLE;
+  var ai=$('recAI'); if(ai)ai.hidden=!AI_OK;
 }
 function recApply(c,btn){
   var mi=libById(c.main);if(!mi)return;var si=c.sub?libById(c.sub):null;if(si&&(si.id===mi.id))si=null;
@@ -1300,7 +1310,24 @@ async function recRun(again){
     else{msg.classList.add('err');msg.textContent=c==='rate_limited'?'요청이 많아요. 잠시 뒤 다시 눌러 주세요.':'추천을 만들지 못했어요 ('+(c||'오류')+')';}}
   finally{recBusy=false;$('recGo').disabled=false;$('recGo').classList.remove('busy');$('recGo').removeAttribute('aria-busy');$('recGo').querySelector('svg').outerHTML=gi.outerHTML;if($('recGo').querySelector('span').textContent==='조합 고르는 중…')$('recGo').querySelector('span').textContent=gl;}
 }
-var recCount=0;$('recGo').addEventListener('click',function(){recLocalShow(recCount++>0)});var _recAI=$('recAI');if(_recAI)_recAI.addEventListener('click',function(){recRun(false)});
+async function recRunAI(){
+  if(recBusy)return;
+  if(!AI_OK||!SAMPLE){toast('AI 추천을 쓸 수 없는 환경이에요');return;}
+  var title=S.titles[S.tpl].trim(); if(!title){toast('타이틀을 먼저 입력해 주세요');return;}
+  var ai=$('recAI'),msg=$('recMsg'); recBusy=true; ai.disabled=true; var lbl=ai.textContent; ai.textContent='AI가 고르는 중…'; msg.classList.remove('err');
+  try{
+    var j=await SAMPLE.json(recPrompt(false),{modelTier:'quick'});
+    var combos=(j&&j.combos||[]).filter(function(c){return c&&libById(c.main)}).slice(0,3);
+    if(combos.length){ recRender(j&&j.meaning,combos); msg.textContent=(j&&j.missing)?'추가로 있으면 좋을 오브젝트: '+j.missing:'AI가 의미를 읽고 고른 조합이에요'; }
+    else { msg.textContent=(j&&j.missing)?'라이브러리에 맞는 오브젝트가 없어요: '+j.missing:'AI 추천을 만들지 못했어요 · 로컬 추천을 사용하세요'; }
+  }catch(e){ var c=e&&e.code; msg.classList.add('err');
+    msg.textContent = c==='rate_limited' ? '요청이 많아요. 잠시 뒤 다시 눌러 주세요.'
+      : c==='missing_api_key' ? 'AI 추천 서버에 API 키가 설정되지 않았어요 (관리자 설정 필요).'
+      : (c&&c.indexOf('http_')===0) ? 'AI 추천 서버 오류예요 ('+c+') · 로컬 추천을 사용하세요'
+      : 'AI 추천을 불러오지 못했어요 ('+(c||'오류')+')'; }
+  finally{ recBusy=false; ai.disabled=false; ai.textContent=lbl; }
+}
+var recCount=0;$('recGo').addEventListener('click',function(){recLocalShow(recCount++>0)});var _recAI=$('recAI');if(_recAI)_recAI.addEventListener('click',recRunAI);
 $('recOpen').addEventListener('click',function(){$('recSec').classList.remove('collapsed');$('recDone').hidden=true;});
 
 /* 패널 스크롤바 (DS ScrollBar, 탭 아래에서 시작 · 내용 위에 겹침) */
@@ -1321,7 +1348,7 @@ $('recOpen').addEventListener('click',function(){$('recSec').classList.remove('c
       var d=null;try{d=await r.json()}catch(e){};if(!r.ok){var er=new Error('api');er.code=(d&&d.code)||(r.status===429?'rate_limited':'http_'+r.status);throw er;}return d;}};
     return;}
   window.claude.use('downloads').then(function(d){DL=d;}).catch(function(){});
-  window.claude.use('sample').then(function(f){SAMPLE=f;}).catch(function(){});
+  window.claude.use('sample').then(function(f){SAMPLE=f;AI_OK=true;var a=$('recAI');if(a&&$('recList').children.length)a.hidden=false;}).catch(function(){});
 })();
 
 /* ---------- 시작 ---------- */
