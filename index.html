@@ -1262,9 +1262,10 @@ function redundant(a,b){
   if(/손/.test(b.name)&&a.bottom)return true;                                     // 사람 장면 + 손 오브젝트 중복
   return false;
 }
+function busy(it){return !!it&&(it.bottom||/·/.test(it.name)||/손/.test(it.name));} // 요소 많은 오브젝트(장면·복합·손)
 function pickSub(mainIt,ranked,used){
   for(var i=0;i<ranked.length;i++){var it=ranked[i].it;
-    if(used[it.id]||it.bottom||it.id===mainIt.id||it.cat===mainIt.cat||redundant(mainIt,it))continue;
+    if(used[it.id]||it.bottom||it.id===mainIt.id||it.cat===mainIt.cat||redundant(mainIt,it)||(busy(mainIt)&&busy(it)))continue; // busy+busy 금지
     used[it.id]=1;return it;}
   return null;
 }
