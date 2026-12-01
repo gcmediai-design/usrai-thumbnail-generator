@@ -425,6 +425,7 @@ details.qa label{display:flex;gap:8px;align-items:center;font-size:13px;line-hei
       <div class="ckMsg" id="libMsg"></div>
     </div>
 
+    <div id="overlapHint" class="repeatHint" role="status" hidden><div class="rtxt"></div><div class="racts"><button type="button" id="overlapFix" class="repBtn">보조를 메인에 붙이기</button><button type="button" id="overlapX" class="repX" aria-label="알림 닫기">×</button></div></div>
     <details class="adj" id="adjBox"><summary><svg class="ic" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4L10 8L6 12"/></svg>세부 조정 (크기·위치·반전·받침대)</summary>
       <div class="row" style="margin-top:10px"><div class="seg" id="adjTarget"><button type="button" data-t="main" aria-pressed="true">메인</button><button type="button" data-t="sub" aria-pressed="false">보조</button></div></div>
       <div class="rng"><label for="adjScale"><span class="lt">크기<button type="button" class="tipBtn" data-tip="100%는 에셋마다 보이는 크기가 비슷하도록 맞춘 기준 크기예요." aria-label="100%는 에셋마다 보이는 크기가 비슷하도록 맞춘 기준 크기예요."><svg class="ic" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8A6 6 0 1 1 2 8A6 6 0 0 1 14 8Z"/><path d="M8 11.333V11.34"/><g transform="translate(6.667 4.648)"><path d="M1.333 4.352C1.321 4.136 1.379 3.921 1.5 3.741C1.62 3.561 1.796 3.424 2 3.352C2.251 3.256 2.476 3.104 2.657 2.906C2.839 2.709 2.972 2.472 3.046 2.214C3.121 1.956 3.134 1.685 3.086 1.421C3.037 1.157 2.929 0.908 2.768 0.693C2.607 0.479 2.398 0.304 2.158 0.184C1.918 0.064 1.654 0.001 1.386 0C1.117 -0.001 0.853 0.061 0.612 0.18C0.372 0.299 0.162 0.472 0 0.686"/></g></svg></button></span></label><input type="range" id="adjScale" min="60" max="140" step="1" value="100"><output id="adjScaleO">100%</output></div>
@@ -665,6 +666,17 @@ function drawObjects(ctx,box,preview,onDark,CW,CH){
     ctx.save();shadow(!!sub,36,16,.16);drawImg(m,M.flip,mx-mw/2,mb2-mh,mw,mh);ctx.restore();
     if(sub){var sb2=cy0+mh/2+box.s*.04+U.dy*k;ctx.save();shadow(true,32,14,.22);drawImg(sub,U.flip,sx-sw/2,sb2-sh,sw,sh);ctx.restore();}
   }
+  // 메인 프리뷰에서 메인·보조 불투명 영역의 가로 간격 계산(겹침 알림용)
+  if(preview&&CW>=1000){
+    if(sub){var _am=alphaBox(m),_as=alphaBox(sub);
+      var _mcx=M.flip?(mx+mw/2-_am.cx*mw):(mx-mw/2+_am.cx*mw),_mhw=_am.w*mw/2;
+      var _scx=U.flip?(sx+sw/2-_as.cx*sw):(sx-sw/2+_as.cx*sw),_shw=_as.w*sw/2;
+      var _mL=_mcx-_mhw,_mR=_mcx+_mhw,_sL=_scx-_shw,_sR=_scx+_shw;
+      var _ov=(_sL<_mR&&_mL<_sR);
+      S._subDir=(_scx>=_mcx)?1:-1;
+      S._subGap=_ov?0:((_scx>=_mcx)?(_sL-_mR):(_mL-_sR));
+    }else{S._subGap=null;}
+  }
 }
 
 // 1:1 목록용: 16:10에 놓인 오브젝트 구성을 그대로 가져와 가로 중앙에 고정 (조정 기준은 항상 16:10)
@@ -881,7 +893,7 @@ function update(){
   if(valid&&usingPreview()){st.className='status err';st.textContent='워터마크 미리보기 사용 중 · 시안용(_draft)으로 내보내져요';}
   $('exportBtn').querySelector('span').textContent=isCase(S.tpl)?'고객 사례 PNG 내보내기':'진료실 칼럼 PNG 2장 내보내기';
   $('stageMeta').textContent=({A1:'브랜드 단색 · ',A2:'파스텔 · ',B:'실사 이미지 · ',B2:'오브젝트 · '})[S.tpl]+P.w+' × '+P.h+(P.sq?' + 목록용 600 × 600':'');
-  realPreview();
+  realPreview();overlapNoticeSync();
   document.querySelectorAll('#swatches button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.set===S.set)});
   syncSolids();
 }
@@ -1029,7 +1041,17 @@ function itemMain(it){return (it.state&&it.state.main)||it.main||'';}
 function computeUsage(all){var u={col:{},case:{}};all.forEach(function(it){var m=itemMain(it);if(!m||m==='custom')return;var k=boardKey(it.tpl);u[k][m]=(u[k][m]||0)+1;});USAGE=u;}
 function rbadge(it){var n=useCount(itemMain(it),it.tpl);if(n<REPEAT_MIN)return '';return '<span class="repBadge" title="같은 오브젝트를 '+n+'건에서 썼어요">'+n+'번 반복</span>';}
 function repeatHintSync(){var el=$('repeatHint');if(!el)return;var n=useCount(S.main,S.tpl),key=boardKey(S.tpl)+'|'+S.main;if(n>=REPEAT_MIN&&!hintDismissed[key]){el.querySelector('.rtxt').innerHTML='이 오브젝트, 저장한 <b>'+n+'건</b>에서 쓰고 있어요<br>게시판에 나란히 놓이면 비슷해 보일 수 있어요';el.hidden=false;}else{el.hidden=true;}}
-(function(){var r=$('repeatRec'),x=$('repeatX');if(r)r.addEventListener('click',function(){var s=$('recSec');if(s){s.classList.remove('collapsed');s.scrollIntoView({behavior:'smooth',block:'center'});}if(typeof recRun==='function')recRun(false);});if(x)x.addEventListener('click',function(){hintDismissed[boardKey(S.tpl)+'|'+S.main]=true;$('repeatHint').hidden=true;});})();
+var overlapDismissed=false;
+function overlapNoticeSync(){var el=$('overlapHint');if(!el)return;var th=(TPL[S.tpl]&&TPL[S.tpl].obj?TPL[S.tpl].obj.s:400)*0.02;
+  if(S._subGap!=null&&S._subGap>th&&!overlapDismissed){el.querySelector('.rtxt').innerHTML='두 오브젝트가 서로 떨어져 있어요<br>겹치거나 가깝게 두면 더 자연스러워요';el.hidden=false;}else{el.hidden=true;}}
+(function(){
+  var r=$('repeatRec'),x=$('repeatX');
+  if(r)r.addEventListener('click',function(){if(typeof recLocalShow==='function')recLocalShow(false);var s=$('recSec');if(s){s.classList.remove('collapsed');s.scrollIntoView({behavior:'smooth',block:'center'});}});
+  if(x)x.addEventListener('click',function(){hintDismissed[boardKey(S.tpl)+'|'+S.main]=true;$('repeatHint').hidden=true;});
+  var of=$('overlapFix'),ox=$('overlapX');
+  if(of)of.addEventListener('click',function(){if(S._subGap==null||!S.sub)return;var step=(TPL[S.tpl]&&TPL[S.tpl].obj?TPL[S.tpl].obj.s:400)*0.10;S.adj.sub.dx=Math.max(-200,Math.min(200,S.adj.sub.dx-S._subDir*(S._subGap+step)));if(typeof syncAdj==='function')syncAdj();update();});
+  if(ox)ox.addEventListener('click',function(){overlapDismissed=true;$('overlapHint').hidden=true;});
+})();
 async function renderHist(){
   var local=await dbAll(),remote=await remoteAll(),map={};remote.forEach(function(r){map[r.id]=r});local.forEach(function(l){map[l.id]=l});
   var all=Object.keys(map).map(function(k){return map[k]}).sort(function(a,b){return b.at-a.at});
@@ -1104,7 +1126,7 @@ function buildSelects(){
   var mi=libById(S.main);$('mainThumb').src=mi?mi.data:'';$('mainTB').classList.toggle('empty',!mi);
   $('mainName').textContent=S.main==='custom'?'직접 올린 이미지':(mi?mi.name:'선택하세요');
   var si=libById(S.sub);$('subThumb').src=si?si.data:'';$('subTB').classList.toggle('empty',!si);$('subName').textContent=si?si.name:'없음';
-  repeatHintSync();
+  repeatHintSync();overlapDismissed=false;
 }
 var imgCache={};
 function libImg(it){return imgCache[it.id]||(imgCache[it.id]=new Promise(function(r){var i=new Image();i.onload=function(){r(i)};i.src=it.data}))}
