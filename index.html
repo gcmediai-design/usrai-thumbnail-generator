@@ -99,7 +99,7 @@ input[type=range]{width:100%;accent-color:var(--brand-primary)}
 .stageHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
 .stageHead h3{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px;line-height:24px}.boardTag{display:inline-flex;align-items:center;height:20px;padding:2px 8px;border-radius:4px;background:#6d7882;color:#fff;font-size:12px;font-weight:400;line-height:16px;box-sizing:border-box}
 .stageHead .meta{font-size:12.5px;color:var(--text-tertiary);margin-top:4px}
-.stage{position:relative}
+.stage{position:relative}.sqCard,.ogCard{position:relative}.dlBtn{position:absolute;top:8px;right:8px;z-index:4;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:0;border-radius:8px;background:rgba(17,20,24,.6);color:#fff;cursor:pointer;opacity:0;transition:opacity .15s,background .15s}.stage:hover .dlBtn,.sqCard:hover .dlBtn,.ogCard:hover .dlBtn{opacity:1}.dlBtn:hover{background:rgba(17,20,24,.85)}.dlBtn:active{transform:translateY(1px)}.dlBtn:focus-visible{opacity:1;outline:2px solid var(--brand-primary);outline-offset:2px}.dlBtn .ic{width:17px;height:17px}
 .stage canvas.cvMain{display:block;width:100%;height:auto;border-radius:4px}
 .stage canvas.cvMain.pan{cursor:grab}
 .stage canvas.cvMain.pan:active{cursor:grabbing}
@@ -454,10 +454,10 @@ details.qa label{display:flex;gap:8px;align-items:center;font-size:13px;line-hei
   <div class="stageHead">
     <div><h3><span class="boardTag" id="stageBoard">진료실 칼럼</span><span id="stageTitle">대표 이미지</span></h3><div class="meta" id="stageMeta"></div></div>
   </div>
-  <div class="topRow"><div class="stage"><canvas class="cvMain" id="cv" width="1600" height="1000"></canvas></div>
+  <div class="topRow"><div class="stage"><canvas class="cvMain" id="cv" width="1600" height="1000"></canvas><button type="button" class="dlBtn" id="dlRep" title="대표 이미지만 저장" aria-label="대표 이미지만 저장"><svg class="ic" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5V10"/><path d="M4.75 7L8 10.25L11.25 7"/><path d="M3 12.75H13"/></svg></button></div>
     <div class="ogCol" style="display:flex;flex-direction:column;gap:14px;min-width:0">
-    <div class="sqCard" id="sqCard" style="padding:0;background:none;border:0"><canvas id="sq" width="600" height="600" style="width:100%;height:auto;border-radius:6px;display:block"></canvas><h4 style="margin:8px 0 0">목록용 1:1 (600 × 600)<span style="display:inline-block;margin-left:6px;padding:2px 8px;border-radius:6px;background:#F2F3F5;color:#666;font-size:11px;font-weight:600;vertical-align:middle">자동 생성</span></h4></div>
-    <div class="ogCard" id="ogCard" style="padding:0;background:none;border:0"><canvas id="og" width="1200" height="630" style="width:100%;height:auto;border-radius:6px;display:block"></canvas><h4 style="margin:8px 0 0">OG 이미지 (1200 × 630)<span style="display:inline-block;margin-left:6px;padding:2px 8px;border-radius:6px;background:#F2F3F5;color:#666;font-size:11px;font-weight:600;vertical-align:middle">공유 미리보기</span></h4></div>
+    <div class="sqCard" id="sqCard" style="padding:0;background:none;border:0"><canvas id="sq" width="600" height="600" style="width:100%;height:auto;border-radius:6px;display:block"></canvas><button type="button" class="dlBtn" id="dlSq" title="목록용 이미지만 저장" aria-label="목록용 이미지만 저장"><svg class="ic" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5V10"/><path d="M4.75 7L8 10.25L11.25 7"/><path d="M3 12.75H13"/></svg></button><h4 style="margin:8px 0 0">목록용 1:1 (600 × 600)<span style="display:inline-block;margin-left:6px;padding:2px 8px;border-radius:6px;background:#F2F3F5;color:#666;font-size:11px;font-weight:600;vertical-align:middle">자동 생성</span></h4></div>
+    <div class="ogCard" id="ogCard" style="padding:0;background:none;border:0"><canvas id="og" width="1200" height="630" style="width:100%;height:auto;border-radius:6px;display:block"></canvas><button type="button" class="dlBtn" id="dlOg" title="OG 이미지만 저장" aria-label="OG 이미지만 저장"><svg class="ic" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5V10"/><path d="M4.75 7L8 10.25L11.25 7"/><path d="M3 12.75H13"/></svg></button><h4 style="margin:8px 0 0">OG 이미지 (1200 × 630)<span style="display:inline-block;margin-left:6px;padding:2px 8px;border-radius:6px;background:#F2F3F5;color:#666;font-size:11px;font-weight:600;vertical-align:middle">공유 미리보기</span></h4></div>
     </div>
   </div>
 
@@ -1036,6 +1036,11 @@ function renderSqExport(ctx){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,600
   if(S.tpl==='A1'){ctx.fillStyle=TOKENS.brand;ctx.fillRect(0,0,600,600);if($('optGlow').checked)drawGlow(ctx,300,300,380,false);}else{ctx.fillStyle=SETS[S.set].bg;ctx.fillRect(0,0,600,600);}
   drawSqObjects(ctx,false,S.tpl==='A1');}
 $('exportBtn').addEventListener('click',exportNow);
+async function dlOne(cv,name){try{var b=await toBlob(cv);await dl(b,name);}catch(e){}}
+async function exportRepOne(){if(!valid){toast('먼저 내용을 확인해주세요');return;}var P=TPL[S.tpl],c=document.createElement('canvas');c.width=P.w;c.height=P.h;render(c.getContext('2d'),{preview:false,guide:false});await dlOne(c,fileBase(new Date())+(P.sq?'_대표':'')+'.png');toast('대표 이미지를 저장했어요');}
+async function exportSqOne(){if(!valid){toast('먼저 내용을 확인해주세요');return;}var q=document.createElement('canvas');q.width=600;q.height=600;renderSqExport(q.getContext('2d'));await dlOne(q,fileBase(new Date())+'_목록1x1.png');toast('목록용 이미지를 저장했어요');}
+async function exportOgOne(){if(!valid){toast('먼저 내용을 확인해주세요');return;}var o=document.createElement('canvas');o.width=1200;o.height=630;renderOG(o.getContext('2d'));await dlOne(o,fileBase(new Date())+'_og.png');toast('OG 이미지를 저장했어요');}
+(function(){var a=$('dlRep');if(a)a.addEventListener('click',exportRepOne);var b=$('dlSq');if(b)b.addEventListener('click',exportSqOne);var c=$('dlOg');if(c)c.addEventListener('click',exportOgOne);})();
 
 function snapshot(){return {tpl:S.tpl,set:S.set,solid:S.solid,wall:S.wall,title:S.titles[S.tpl],sub:$('sub').value,eyebrow:$('eyebrow').value,badge:$('badge').value,
   optGlow:$('optGlow').checked,optDeco:$('optDeco').checked,optEyebrow:$('optEyebrow').checked,optLogo:$('optLogo').checked,optBadge:$('optBadge').checked,
